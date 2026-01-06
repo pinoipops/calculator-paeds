@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pediatric Dose Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* MINIMALIST CSS STYLES */
+        :root {
+            --primary: #2563eb;    /* Clean Blue */
+            --danger: #dc2626;     /* Red */
+            --bg-input: #f3f4f6;   /* Light Gray */
+            --text-main: #111827;  /* Near Black */
+            --text-muted: #6b7280; /* Gray */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: #ffffff;
+            color: var(--text-main);
+            padding: 40px 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 40px;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        /* INPUTS */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-input);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--text-main);
+            transition: all 0.2s;
+            appearance: none;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* BUTTONS */
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: var(--text-main);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        /* FAVORITES CHIPS */
+        .favorites-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+
+        .chip {
+            background: white;
+            border: 1px solid #e5e7eb;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #f0f9ff;
+        }
+
+        /* RESULTS & ERRORS */
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            color: #166534;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .error-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fef2f2;
+            color: var(--danger);
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* UTILITY BUTTONS */
+        .action-links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .btn-link {
+            background: none;
+            border: none;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 5px 0;
+        }
+
+        .btn-link.add { color: var(--primary); }
+        .btn-link.reset { color: var(--danger); opacity: 0.8; }
+
+        .hidden { display: none; }
+
+        #strengthContainer, #dosingContainer, #medicationBox {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="section">
+        <h1>Weight-Based Calculator</h1>
+        <span class="subtitle">Pediatric Dosing Tool</span>
+
+        <div class="favorites-container">
+            <button class="chip" onclick="quickSelect('paracetamol')">Paracetamol</button>
+            <button class="chip" onclick="quickSelect('ibuprofen')">Ibuprofen</button>
+            <button class="chip" onclick="quickSelect('amoxClav')">Augmentin</button>
+            <button class="chip" onclick="quickSelect('salbutamol')">Salmodil</button>
+            <button class="chip" onclick="quickSelect('chlorpheniramine')">Piriton</button>
+        </div>
+
+        <div class="input-group">
+            <label>Patient Weight (kg)</label>
+            <input type="number" id="weight" min="0" step="0.1" placeholder="e.g. 12.5" onkeydown="handleKeyDown(event)">
+        </div>
+
+        <div class="input-group">
+            <label>Medication</label>
+            <select id="medication" onchange="updateStrengthOptions()">
+                <option value="">Select Drug...</option>
+                <option value="paracetamol">Paracetamol (Acetaminophen)</option>
+                <option value="ibuprofen">Ibuprofen</option>
+                <option value="amoxClav">Amoxicillin + Clavulanate</option>
+                <option value="azithromycin">Azithromycin</option>
+                <option value="erythromycin">Erythromycin</option>
+                <option value="cephalexin">Cephalexin (Keflex)</option>
+                <option value="prednisolone">Prednisolone</option>
+                <option disabled>--- Absorbed from Custom List ---</option>
+                <option value="salbutamol">Salbutamol (Salmodil)</option>
+                <option value="chlorpheniramine">Chlorpheniramine (Piriton)</option>
+                <option value="cetirizine">Cetirizine (Zyrtec/Zetop)</option>
+                <option value="promethazine">Promethazine (Sedilix)</option>
+            </select>
+        </div>
+
+        <div id="strengthContainer" class="input-group hidden">
+            <label>Concentration</label>
+            <select id="strength"></select>
+        </div>
+
+        <div id="dosingContainer" class="input-group hidden">
+            <label>Frequency / Indication</label>
+            <select id="dosing"></select>
+        </div>
+
+        <button class="btn-primary" onclick="calculateDose()">Calculate</button>
+        
+        <div id="error1" class="error-box"></div>
+        <div id="result1" class="result-box"></div>
+    </div>
+
+    <div class="section">
+        <h1>Regimen Builder</h1>
+        <span class="subtitle">Custom Syrup Doses (Age Based)</span>
+
+        <div class="input-group">
+            <label>Syrup Name</label>
+            <select id="medicationCustom" onchange="calculateCustomDose()">
+                <option value="">Select Syrup...</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Patient Age (Years)</label>
+            <input type="number" id="patientAge" placeholder="e.g. 5" oninput="calculateCustomDose()">
+        </div>
+
+        <div id="error2" class="error-box"></div>
+        <div id="result2" class="result-box" style="border-color: #bfdbfe; background: #eff6ff; color: #1e40af;"></div>
+
+        <div class="action-links">
+            <button class="btn-link add" onclick="toggleMedicationBox()">+ Add New Syrup</button>
+            <button class="btn-link reset" onclick="resetCustomMeds()">Reset Defaults</button>
+        </div>
+
+        <div id="medicationBox" class="hidden" style="margin-top: 20px; padding: 20px; background: #f9fafb; border-radius: 8px;">
+            <div class="input-group">
+                <label>Name</label>
+                <input type="text" id="newMedName" placeholder="e.g. Cough Syrup X">
+            </div>
+            <div class="input-group">
+                <label>Dose (2-5 yrs)</label>
+                <input type="text" id="dose2-5" placeholder="e.g. 2.5ml TDS">
+            </div>
+            <div class="input-group">
+                <label>Dose (6-12 yrs)</label>
+                <input type="text" id="dose6-12" placeholder="e.g. 5ml TDS">
+            </div>
+            <div class="input-group">
+                <label>Dose (12+ yrs)</label>
+                <input type="text" id="dose12+" placeholder="e.g. 10ml TDS">
+            </div>
+            <button class="btn-primary" onclick="saveCustomMedication()" style="background: var(--primary);">Save Medication</button>
+        </div>
+    </div>
+
+    <script>
+        // JAVASCRIPT LOGIC
+        const medications = {
+            paracetamol: {
+                strengths: [
+                    { label: "120mg/5mL", value: "120" },
+                    { label: "250mg/5mL", value: "250" }
+                ],
+                dosing: [{ label: "10-15 mg/kg QID", min: 10, max: 15, frequency: "QID" }],
+                defaultStrength: "250"
+            },
+            ibuprofen: {
+                strengths: [
+                    { label: "100mg/5mL (Suspension)", value: "100" },
+                    { label: "200mg/5mL (Forte)", value: "200" }
+                ],
+                dosing: [
+                    { label: "5-10 mg/kg TDS", min: 5, max: 10, frequency: "TDS" },
+                    { label: "10 mg/kg TDS (High Fever)", min: 10, max: 10, frequency: "TDS" }
+                ],
+                defaultStrength: "100"
+            },
+            amoxClav: {
+                strengths: [
+                    { label: "125mg+31.25mg/5mL (ES)", value: "125" },
+                    { label: "200mg+28.5mg/5mL (228)", value: "200" },
+                    { label: "250mg+62.5mg/5mL (312)", value: "250" },
+                    { label: "400mg+57mg/5mL (457)", value: "400" },
+                    { label: "600mg+42.9mg/5mL (XR)", value: "600" }
+                ],
+                dosing: [
+                    { label: "25-45 mg/kg/day BID", min: 12.5, max: 22.5, frequency: "BID" },
+                    { label: "80-90 mg/kg/day BID", min: 40, max: 45, frequency: "BID" }
+                ]
+            },
+            azithromycin: {
+                strengths: [{ label: "200mg/5mL", value: "200" }],
+                dosing: [
+                    { label: "Day 1: 10mg/kg, then 5mg/kg/day", min: 10, max: 10, frequency: "OD" },
+                    { label: "12mg/kg/day for 5 days", min: 12, max: 12, frequency: "OD" }
+                ]
+            },
+            erythromycin: {
+                strengths: [
+                    { label: "200mg/5mL", value: "200" },
+                    { label: "400mg/5mL", value: "400" }
+                ],
+                dosing: [{ label: "30-50 mg/kg/day TDS", min: 10, max: 16.67, frequency: "TDS" }]
+            },
+            cephalexin: {
+                strengths: [{ label: "250mg/5mL", value: "250" }],
+                dosing: [{ label: "25-60 mg/kg/day QID", min: 6.25, max: 15, frequency: "QID" }]
+            },
+            prednisolone: {
+                strengths: [{ label: "5mg/5mL", value: "5" }],
+                dosing: [
+                    { label: "1-2 mg/kg/day OD", min: 1, max: 2, frequency: "OD" },
+                    { label: "1-2 mg/kg/day BID", min: 0.5, max: 1, frequency: "BID" }
+                ]
+            },
+            salbutamol: {
+                strengths: [{ label: "2mg/5mL", value: "2" }],
+                dosing: [{ label: "0.1-0.15 mg/kg TDS", min: 0.1, max: 0.15, frequency: "TDS" }]
+            },
+            chlorpheniramine: {
+                strengths: [{ label: "4mg/5mL", value: "4" }],
+                dosing: [{ label: "0.1 mg/kg TDS (approx)", min: 0.08, max: 0.1, frequency: "TDS" }]
+            },
+            cetirizine: {
+                strengths: [{ label: "5mg/5mL", value: "5" }],
+                dosing: [{ label: "0.25 mg/kg OD", min: 0.25, max: 0.25, frequency: "OD" }]
+            },
+            promethazine: {
+                strengths: [{ label: "5mg/5mL", value: "5" }],
+                dosing: [{ label: "0.25-0.5 mg/kg TDS", min: 0.25, max: 0.5, frequency: "TDS" }]
+            }
+        };
+
+        let customMeds = JSON.parse(localStorage.getItem('customMeds')) || {
+            'tussidex': { name: "Tussidex (Dextromethorphan)", doses: { '2-5': '2.5mL TDS', '6-12': '5mL TDS', '12+': '10mL TDS' }},
+            'cough-en': { name: "Cough-EN (Diphenhydramine)", doses: { '2-5': '2.5mL TDS', '6-12': '5mL TDS', '12+': '10mL TDS' }},
+            'benadryl': { name: "Benadryl (Diphenhydramine)", doses: { '2-5': '2.5mL TDS', '6-12': '5mL TDS', '12+': '10mL TDS' }},
+            'dexcophan': { name: "Dexcophan (Dextromethorphan)", doses: { '2-5': '2.5mL TDS', '6-12': '5mL TDS', '12+': '10mL TDS' }},
+            'bisolvon': { name: "Bisolvon (Bromhexine)", doses: { '2-5': '2.5mL QDS', '6-12': '5mL TDS', '12+': '10mL TDS' }},
+            'actifed': { name: "Actifed (Triprolidine)", doses: { '2-5': '2.5mL TDS', '6-12': '5mL TDS', '12+': '10mL TDS' }}
+        };
+
+        function showError(elementId, message) {
+            const errorDiv = document.getElementById(elementId);
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => errorDiv.style.display = 'none', 3000);
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter') calculateDose();
+        }
+
+        function quickSelect(med) {
+            document.getElementById('medication').value = med;
+            updateStrengthOptions();
+        }
+
+        function updateStrengthOptions() {
+            const med = document.getElementById('medication').value;
+            const strengthSelect = document.getElementById('strength');
+            const dosingSelect = document.getElementById('dosing');
+
+            strengthSelect.innerHTML = '';
+            dosingSelect.innerHTML = '';
+
+            if (med && medications[med]) {
+                medications[med].strengths.forEach(str => {
+                    const option = document.createElement('option');
+                    option.value = str.value;
+                    option.textContent = str.label;
+                    strengthSelect.appendChild(option);
+                });
+
+                medications[med].dosing.forEach((dose, index) => {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = dose.label;
+                    dosingSelect.appendChild(option);
+                });
+
+                if (medications[med].defaultStrength) {
+                    strengthSelect.value = medications[med].defaultStrength;
+                }
+                dosingSelect.selectedIndex = 0;
+
+                document.getElementById('strengthContainer').classList.remove('hidden');
+                document.getElementById('dosingContainer').classList.remove('hidden');
+            } else {
+                document.getElementById('strengthContainer').classList.add('hidden');
+                document.getElementById('dosingContainer').classList.add('hidden');
+            }
+        }
+
+        function calculateDose() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const med = document.getElementById('medication').value;
+            const strength = parseFloat(document.getElementById('strength').value);
+            const dosingIndex = document.getElementById('dosing').selectedIndex;
+
+            if (!weight || !med || isNaN(strength) || dosingIndex === -1 || weight < 3 || weight > 100) {
+                showError('error1', 'Enter valid weight (3-100kg) and select medication');
+                return;
+            }
+
+            const doseInfo = medications[med].dosing[dosingIndex];
+            let resultHTML = '';
+
+            if (med === 'azithromycin') {
+                if (dosingIndex === 0) {
+                    const day1Dose = 10 * weight;
+                    const days2to5Dose = 5 * weight;
+                    const day1Volume = (day1Dose * 5) / strength;
+                    const days2to5Volume = (days2to5Dose * 5) / strength;
+
+                    resultHTML = `
+                        <strong>Protocol:</strong><br>
+                        Day 1: ${day1Dose.toFixed(1)} mg (${day1Volume.toFixed(1)} mL)<br>
+                        Days 2-5: ${days2to5Dose.toFixed(1)} mg (${days2to5Volume.toFixed(1)} mL)`;
+                } else {
+                    const dailyDose = 12 * weight;
+                    const dailyVolume = (dailyDose * 5) / strength;
+
+                    resultHTML = `
+                        <strong>Protocol:</strong><br>
+                        ${dailyDose.toFixed(1)} mg (${dailyVolume.toFixed(1)} mL) daily for 5 days`;
+                }
+            } else {
+                const minDose = doseInfo.min * weight;
+                const maxDose = doseInfo.max * weight;
+                const minVolume = (minDose * 5) / strength;
+                const maxVolume = (maxDose * 5) / strength;
+
+                resultHTML = `
+                    <strong>Dose Range (${doseInfo.frequency}):</strong><br>
+                    ${minDose.toFixed(1)}-${maxDose.toFixed(1)} mg<br>
+                    <strong>${minVolume.toFixed(1)}-${maxVolume.toFixed(1)} mL per dose</strong>`;
+            }
+
+            document.getElementById('result1').innerHTML = resultHTML;
+            document.getElementById('result1').style.display = 'block';
+            document.getElementById('error1').style.display = 'none';
+        }
+
+        function populateCustomMeds() {
+            const select = document.getElementById('medicationCustom');
+            select.innerHTML = '<option value="">Select Syrup...</option>';
+            Object.entries(customMeds).forEach(([key, med]) => {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = med.name;
+                select.appendChild(option);
+            });
+        }
+        populateCustomMeds();
+
+        // UPDATED FUNCTION: Automatically maps age number to category
+        function calculateCustomDose() {
+            const medKey = document.getElementById('medicationCustom').value;
+            const ageInput = document.getElementById('patientAge').value;
+            
+            // Only proceed if both fields are present
+            if (!medKey || !ageInput) return;
+
+            const age = parseFloat(ageInput);
+            let category = '';
+
+            // Auto-detect category
+            if (age >= 2 && age < 6) {
+                category = '2-5';
+            } else if (age >= 6 && age < 12) {
+                category = '6-12';
+            } else if (age >= 12) {
+                category = '12+';
+            } else {
+                // Handle Age < 2
+                document.getElementById('result2').innerHTML = `
+                    <strong>Consult Doctor</strong><br>
+                    This syrup is typically for children aged 2 and above.
+                `;
+                document.getElementById('result2').style.display = 'block';
+                document.getElementById('error2').style.display = 'none';
+                return;
+            }
+
+            const med = customMeds[medKey];
+            document.getElementById('result2').innerHTML = `
+                <strong>${med.name}</strong><br>
+                Age Category: ${category} years<br>
+                <span style="font-size: 1.2em; font-weight: 600;">Dose: ${med.doses[category]}</span>
+            `;
+            document.getElementById('result2').style.display = 'block';
+            document.getElementById('error2').style.display = 'none';
+        }
+
+        function toggleMedicationBox() {
+            document.getElementById('medicationBox').classList.toggle('hidden');
+        }
+
+        function saveCustomMedication() {
+            const name = document.getElementById('newMedName').value.trim();
+            const dose2_5 = document.getElementById('dose2-5').value.trim();
+            const dose6_12 = document.getElementById('dose6-12').value.trim();
+            const dose12Plus = document.getElementById('dose12+').value.trim();
+
+            if (!name || !dose2_5 || !dose6_12 || !dose12Plus) {
+                alert('Please fill all medication details');
+                return;
+            }
+
+            const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+            customMeds[key] = {
+                name: name,
+                doses: { '2-5': dose2_5, '6-12': dose6_12, '12+': dose12Plus }
+            };
+            
+            localStorage.setItem('customMeds', JSON.stringify(customMeds));
+            populateCustomMeds();
+            toggleMedicationBox();
+            
+            document.getElementById('newMedName').value = '';
+            document.getElementById('dose2-5').value = '';
+            document.getElementById('dose6-12').value = '';
+            document.getElementById('dose12+').value = '';
+        }
+
+        function resetCustomMeds() {
+            if (confirm('Reset custom medication list to defaults?')) {
+                localStorage.removeItem('customMeds');
+                location.reload();
+            }
+        }
+
+        updateStrengthOptions();
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
